@@ -23,6 +23,7 @@ jobs:
           mkdir _site
           unzip -q guia-v24-1.zip -d _site
           unzip -q guia-v24-2.zip -d _site
+          git apply --directory=_site buscador-licencia.patch
           test -s _site/index.html
           test -s _site/progra/index.html
           test -s _site/guias/index.html
