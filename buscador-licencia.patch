@@ -1,29 +1,80 @@
 diff --git a/arranque-sw.js b/arranque-sw.js
-index 1b3e8ef792ccd2d0a7aa1dc3ff9dfc3211280c8e..187336c85b8c1174680fc468db9797a1c0fdb3ca 100644
+index 1b3e8ef792ccd2d0a7aa1dc3ff9dfc3211280c8e..a5b55e4fefada3f648c120c2832402675b34113e 100644
 GIT binary patch
-delta 172
-zcmWm2xeWp_5CA~Y12H+7_qVeXDOK!a*MmeQh!!Y-B1o?QGQ@<le-HcjaC;v;%zOp0
-z11oV`7V!97+7`<rR_oO;F|^XX%6nQ&@4!8Tl!Y+`YbLiMDAkZgY(se57o0YS!Q$?U
-kG;Fw$a2k4_PC6$kL>Q|kn!tjF!=NJnRUxVVe8Ktp1HLsh1poj5
+delta 287
+zcmXAiO-chn5QPa|!Ho;0U5$#y{;Qsuzz{)j?G?JKtIVL8$T-0XAqQ|L1iXjj3Ld~4
+zxN++N)QwHteek~b-q-iw<7e>vzN>wd6pWD!7Hk1T!M=W8%5edTy!Px=kj%NV9CI?k
+zAu+pXL3*#GS4E*hNr_z!u9T<&(MIGotAh)SGGZX4Tr)a{M!LXYfYMzAFoCtz!RRys
+z;6wUOQkg8Pxy)s;c~dV}CpYstlBfhVUAq_$?|nBBRaJ>B1^(f@ZX)%=NjJUA*4O?1
+z;i>p9jKvZ?PH2=hv$HK_D=`ww)q2|h?$s=gw%)O5shhWrXsCOfwYQtNc-r{`#tU8J
 
-delta 172
-zcmWN{yA1*{3;<BE12sLJze(I7TBfiQdmbbvL9D<43_;5P*Kyq|-fuhnw!{5%WXgs;
-zN?ff1RxZ}(_X-yhmz4!hGGsSF3pT7aoSX*?qDckAa2o1Tud*OU?}`9@J_=74k;UX`
-m#fw@BkHlU?Od$Z40$oCN1+APhhblYz-i)#k+I+q7eES0!f->9y
+delta 200
+zcmWN{J4ypU5CBkuM=-Udw4CpL3Q0il9<#eM2!g>7P!C`q2zU?44a5Uj+t}FV07)9t
+zz2f~IC;P)>^F3wqgt>*7)@U$%uzvjA!dy&-2N+3_vk6k;ijj(uae+eADWFvB6?LdZ
+z)JBY!6#;VJ23{>h29tRW9+X_TIOZT?Y64JQAWKsnjfVHuiz*x1xmEH&NPYK(?{}Av
+czJ6Y=9%eVQ@O8hxUis7Z^X0Vrd40S12UfB_ZvX%Q
 
 diff --git a/guias/buscador.js b/guias/buscador.js
-index e2c57fc93e1ce62ea400c346873789871ceb2511..327fa8d69c1b17f247f09988586df3cb47f0f774 100644
+index e2c57fc93e1ce62ea400c346873789871ceb2511..7010d7f383ca89a1a16b0be98fed3ce2ddafaff9 100644
 --- a/guias/buscador.js
 +++ b/guias/buscador.js
-@@ -9,6 +9,7 @@
-     ({section, title, id, heading:normalize(title), content:normalize(title+' '+body)}));
+@@ -5,10 +5,53 @@
+   const sections = {texto:'III Convenio de TCPs', ftl:'Guía rápida FTL', nomina:'Nómina', cambios:'Cambios y días libres'};
+   const normalize = value => value.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
+   const key = value => normalize(value).replace(/^[^a-z0-9]+|[^a-z0-9]+$/g, '');
+-  const index = JSON.parse(document.getElementById('search-index').textContent).map(([section,title,id,body]) =>
+-    ({section, title, id, heading:normalize(title), content:normalize(title+' '+body)}));
++  const rows = JSON.parse(document.getElementById('search-index').textContent);
++  const articles = [];
++  const chapterPages = [0,3,7,9,15,19,27,31,44,48,52,60,61,63];
++  let title = 'Portada';
++  let sectionHeading = '';
++  for (const [pageIndex, lines] of window.posicionesConvenio.entries()) {
++    const page = pageIndex + 1;
++    let entry;
++    for (let i = 0; i < lines.length; i++) {
++      let line = lines[i][2];
++      if (i === lines.length - 1 && line === String(page)) continue;
++      if (page === 27 && line.endsWith('6.3 Faltas graves')) {
++        if (entry) entry.body += ' ' + line.slice(0, -'6.3 Faltas graves'.length);
++        line = '6.3 Faltas graves';
++      }
++      const article = /^(\d+)\.\s*(\d+(?:\.\d+)*)\.?\s+([A-ZÁÉÍÓÚÑ].*)/.exec(line);
++      const chapter = /^(\d+)\.?\s+([A-ZÁÉÍÓÚÑ].*)/.exec(line);
++      let heading;
++      if (article && page >= chapterPages[+article[1]] && page <= (chapterPages[+article[1]+1] || 70)) {
++        heading = article[1]+'.'+article[2]+' · '+article[3];
++        if (heading.startsWith('13.3 ·')) heading += ' '+lines[i+1][2];
++      } else if (chapter && chapterPages[+chapter[1]] === page && !/^\d+\. (?:Velar|Tendrá|Retribuciones:|Para aquellos|Los tripulantes)/.test(line)) {
++        heading = chapter[1]+' · '+chapter[2];
++      } else if (/^(?:PREÁMBULO|DISPOSICIONES ADICIONALES|DISPOSICIÓN ADICIONAL|ANEXO [IVX]+\b)/.test(line)) {
++        heading = line === 'ANEXO III' ? line+' · '+lines[i+1][2] : line;
++      }
++      if (heading) {
++        title = heading.replace(/[.:]$/, '');
++        sectionHeading = line;
++        entry = null;
++      }
++      if (!entry) {
++        entry = {title, id:'p'+page, section:'texto', body:'', start:i, end:i, sectionHeading};
++        articles.push(entry);
++      }
++      entry.body += ' '+line;
++      entry.end = i;
++    }
++  }
++  const index = [
++    ...rows.filter(([section,,id]) => section !== 'texto' || !/^(?:p\d+$|art-)/.test(id))
++      .map(([section,title,id,body]) => ({section,title,id,body})),
++    ...articles
++  ].map(hit => ({...hit, heading:normalize(hit.title), content:normalize(hit.title+' '+hit.body)}));
    const topics = {
      move: [22,'5.8.e)','Mudanza · traslado de domicilio habitual','e) Un (1) día por traslado de domicilio habitual'],
 +    unpaidLeave: [23,'5.9','Licencia no retribuida','5.9. Con licencia no retribuida.'],
      tickets: [60,'11.2','Billetes vacacionales · política de billetes','Política de billetes gratuitos y con descuento'],
      discretionary: [60,'11.2','Billetes de libre disposición','20 segmentos de Libre Disposición, en Standby'],
      standbyTicket: [60,'11.2','Billetes sin asiento reservado (standby)','Billetes sin asiento reservado (Standby)'],
-@@ -30,6 +31,9 @@
+@@ -30,6 +73,9 @@
  
    function equivalents(q) {
      const hits = [];
@@ -33,14 +84,66 @@ index e2c57fc93e1ce62ea400c346873789871ceb2511..327fa8d69c1b17f247f09988586df3cb
      if (/\b(?:mudanzas?|mudarme|mudarse|me mudo|nos mudamos|(?:cambio|cambiar|traslado) de (?:casa|domicilio)|traslado del domicilio)\b/.test(q)) hits.push('move');
      const ticket = /\b(?:billetes?|tickets?|biletes?|free|libre disposicion)\b/.test(q);
      const standby = /\b(?:sby|stand[ -]?by|imaginarias?)\b/.test(q);
+@@ -61,7 +107,9 @@
+     }
+     return [...new Set(hits)].map(id => {
+       const [page,article,title,phrase] = topics[id];
+-      return {id:'p'+page, title, phrase, section:'texto', detail:'III Convenio · Art. '+article+' · Pág. '+page};
++      const number = article.replace(/\.[a-z]\)$/, '');
++      const section = articles.find(hit => hit.title.startsWith(number+' ·'));
++      return {id:'p'+page, title:section?.title || article+' · '+title, phrase, section:'texto', detail:'Pág. '+page};
+     });
+   }
+ 
+@@ -118,7 +166,10 @@
+     if (!current() || !img || frame) return;
+     let pages;
+     try { pages = await loadCoordinates(); } catch { return; }
+-    const boxes = boxesForPhrase(pages?.[Number(target.id.slice(1))-1],target.phrase);
++    const lines = pages?.[Number(target.id.slice(1))-1];
++    const passage = lines?.slice(target.start ?? 0, target.end === undefined ? undefined : target.end+1);
++    let boxes = boxesForPhrase(passage,target.phrase);
++    if (!boxes.length && passage?.length) boxes = boxesForPhrase(passage,passage[0][2]);
+     if (!boxes.length || !current() || frame) return;
+     // Reserve the existing image proportions while a lazy page is loading.
+     img.loading = 'eager';
+@@ -171,10 +222,15 @@
+     const literalMatch = (text, word) => abbreviations.has(word) ? new RegExp('\\b'+word+'\\b').test(text) : text.includes(word);
+     const rank = hit => words.reduce((score,w) => score + (literalMatch(hit.heading,w) ? 4 : 0), /^p\d+$/.test(hit.id) ? 0 : 1);
+     const curated = equivalents(q);
+-    const selectedPages = new Set(curated.map(hit=>hit.id));
+-    const literal = index.filter(hit=>!selectedPages.has(hit.id) && words.every(w => literalMatch(hit.content,w)))
++    const literal = index.filter(hit=>words.every(w => literalMatch(hit.content,w)))
+       .map(hit=>({...hit,score:rank(hit),phrase:q})).sort((a,b)=>b.score-a.score);
+-    const ranked = [...curated,...literal];
++    const seen = new Set();
++    const ranked = [...curated,...literal].filter(hit => {
++      const identity = hit.section+'|'+hit.title;
++      if (seen.has(identity)) return false;
++      seen.add(identity);
++      return true;
++    });
+     if (!ranked.length) { results.textContent='Sin coincidencias. Prueba con otra palabra.'; return; }
+     let shown=0;
+     function batch() {
+@@ -185,7 +241,7 @@
+         link.href='#'+hit.id;
+         const title=document.createElement('span'), detail=document.createElement('small');
+         title.textContent=hit.title;
+-        detail.textContent=hit.detail||sections[hit.section];
++        detail.textContent=hit.detail || (hit.section === 'texto' && /^p\d+$/.test(hit.id) ? 'Pág. '+hit.id.slice(1) : sections[hit.section]);
+         link.append(title,detail);
+         link.addEventListener('click',event=>{
+           if (event.button===0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) selectMatch(hit);
 diff --git a/guias/index.html b/guias/index.html
-index a7fefe5c37f6048145def8759cf46cdb92fd19f0..53e78e06cc6b6624c9ffb7724d8a537f7fc7f989 100644
+index a7fefe5c37f6048145def8759cf46cdb92fd19f0..348b8f067dae8bd7283925faa1cde7462316b1ca 100644
 GIT binary patch
-delta 70
-zcmX^A$LIVXpN1C37N!>F7M2#)7Pc1l7LFFq7OocV7M>Q~7QPn#7J(MQ7NIS|8j=D@
-ZX^BZmX$BT421dz7NoFbAEhL4-RRM3M79#)v
+delta 120
+zcmX^A$7j-CpN1C37N!>F7M2#)7Pc1l7LFFq7OocV7M>Q~7QPn#7J(MQ7NIS|5|X+F
+z`Nf&ZnfZCC#k$G)d1a}2nfZEI#r8$1Wwyp9=1E3r#%5{8#wJOI7Dh^T)0rfN)%h(<
+Y4O0`164T5KlMK?*%(q)e3X7`(0E*ouG5`Po
 
-delta 70
-zcmX^A$LIVXpN1C37N!>F7M2#)7Pc1l7LFFq7OocV7M>Q~7QPn#7J(MQ7NIS|8j=D=
-YCW$5~sc8m@MkW>}K=yVENnvqS0Ar~YX8-^I
+delta 74
+zcmbRA*XR5npN1C37N!>F7M2#)7Pc1l7LFFq7OocV7M>Q~7QPn#7J(MQ7NIS|5|Y!S
+cC4~j~O%hE~Qqv3)jZ7>|fb8wnlEUJu0IKj7S^xk5
 
