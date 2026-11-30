@@ -1,0 +1,46 @@
+diff --git a/arranque-sw.js b/arranque-sw.js
+index 1b3e8ef792ccd2d0a7aa1dc3ff9dfc3211280c8e..187336c85b8c1174680fc468db9797a1c0fdb3ca 100644
+GIT binary patch
+delta 172
+zcmWm2xeWp_5CA~Y12H+7_qVeXDOK!a*MmeQh!!Y-B1o?QGQ@<le-HcjaC;v;%zOp0
+z11oV`7V!97+7`<rR_oO;F|^XX%6nQ&@4!8Tl!Y+`YbLiMDAkZgY(se57o0YS!Q$?U
+kG;Fw$a2k4_PC6$kL>Q|kn!tjF!=NJnRUxVVe8Ktp1HLsh1poj5
+
+delta 172
+zcmWN{yA1*{3;<BE12sLJze(I7TBfiQdmbbvL9D<43_;5P*Kyq|-fuhnw!{5%WXgs;
+zN?ff1RxZ}(_X-yhmz4!hGGsSF3pT7aoSX*?qDckAa2o1Tud*OU?}`9@J_=74k;UX`
+m#fw@BkHlU?Od$Z40$oCN1+APhhblYz-i)#k+I+q7eES0!f->9y
+
+diff --git a/guias/buscador.js b/guias/buscador.js
+index e2c57fc93e1ce62ea400c346873789871ceb2511..327fa8d69c1b17f247f09988586df3cb47f0f774 100644
+--- a/guias/buscador.js
++++ b/guias/buscador.js
+@@ -9,6 +9,7 @@
+     ({section, title, id, heading:normalize(title), content:normalize(title+' '+body)}));
+   const topics = {
+     move: [22,'5.8.e)','Mudanza · traslado de domicilio habitual','e) Un (1) día por traslado de domicilio habitual'],
++    unpaidLeave: [23,'5.9','Licencia no retribuida','5.9. Con licencia no retribuida.'],
+     tickets: [60,'11.2','Billetes vacacionales · política de billetes','Política de billetes gratuitos y con descuento'],
+     discretionary: [60,'11.2','Billetes de libre disposición','20 segmentos de Libre Disposición, en Standby'],
+     standbyTicket: [60,'11.2','Billetes sin asiento reservado (standby)','Billetes sin asiento reservado (Standby)'],
+@@ -30,6 +31,9 @@
+ 
+   function equivalents(q) {
+     const hits = [];
++    const unpaidLeave = /\b(?:empleo y sueldo|(?:licencias?|permisos?) (?:sin (?:sueldo|remuneracion)|no (?:retribuid[ao]s?|remunerad[ao]s?)))\b/.test(q);
++    const disciplinary = /\b(?:sancion\w*|disciplin\w*|faltas? (?:leves?|graves?|muy graves?))\b/.test(q);
++    if (unpaidLeave && !disciplinary) hits.push('unpaidLeave');
+     if (/\b(?:mudanzas?|mudarme|mudarse|me mudo|nos mudamos|(?:cambio|cambiar|traslado) de (?:casa|domicilio)|traslado del domicilio)\b/.test(q)) hits.push('move');
+     const ticket = /\b(?:billetes?|tickets?|biletes?|free|libre disposicion)\b/.test(q);
+     const standby = /\b(?:sby|stand[ -]?by|imaginarias?)\b/.test(q);
+diff --git a/guias/index.html b/guias/index.html
+index a7fefe5c37f6048145def8759cf46cdb92fd19f0..53e78e06cc6b6624c9ffb7724d8a537f7fc7f989 100644
+GIT binary patch
+delta 70
+zcmX^A$LIVXpN1C37N!>F7M2#)7Pc1l7LFFq7OocV7M>Q~7QPn#7J(MQ7NIS|8j=D@
+ZX^BZmX$BT421dz7NoFbAEhL4-RRM3M79#)v
+
+delta 70
+zcmX^A$LIVXpN1C37N!>F7M2#)7Pc1l7LFFq7OocV7M>Q~7QPn#7J(MQ7NIS|8j=D=
+YCW$5~sc8m@MkW>}K=yVENnvqS0Ar~YX8-^I
+
