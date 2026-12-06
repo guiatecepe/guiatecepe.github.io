@@ -1,9 +1,9 @@
 diff --git a/guias/buscador.js b/guias/buscador.js
 new file mode 100644
-index 0000000..5d85a85
+index 0000000..8aaf1eb
 --- /dev/null
 +++ b/guias/buscador.js
-@@ -0,0 +1,302 @@
+@@ -0,0 +1,308 @@
 +(() => {
 +  'use strict';
 +  const input = document.getElementById('busca');
@@ -101,7 +101,7 @@ index 0000000..5d85a85
 +      if (/\bfij[oa]\b/.test(q)) hits.push('fixed');
 +      hits.push('requested','fixed');
 +    }
-+    if (/\b(?:woffs?|(?:dia )?libre trabajado)\b/.test(q)) hits.push('worked');
++    if (/\b(?:woffs?|waf|(?:dia )?libre trabajado)\b/.test(q)) hits.push('worked');
 +    if (/\boffs?\b/.test(q) || /^(?:(?:mi|mis|un) )?(?:dias? libres?|libranzas?)$/.test(q)) hits.push('off');
 +    if (/\bfrancos?\b/.test(q)) hits.push('free');
 +    if (/\b(?:dhc|posicionad[oa]s?|posicionamiento|vuelos? de situacion)\b/.test(q)) hits.push('positioning');
@@ -127,7 +127,7 @@ index 0000000..5d85a85
 +    'licencia sin sueldo', 'permiso sin sueldo', 'licencia no retribuida', 'permiso no retribuido',
 +    'licencia sin remuneracion', 'permiso sin remuneracion', 'licencia no remunerada', 'permiso no remunerado',
 +    'billete', 'ticket', 'bilete', 'libre disposicion', 'standby', 'stand by', 'stand-by', 'imaginaria', 'aislada',
-+    'roff', 'off', 'woff', 'libre solicitado', 'libre a mi eleccion', 'libre trabajado', 'dia libre', 'libranza',
++    'sby', 'dhc', 'roff', 'off', 'woff', 'waf', 'libre solicitado', 'libre a mi eleccion', 'libre trabajado', 'dia libre', 'libranza',
 +    'franco', 'posicionamiento', 'posicionado', 'vuelo de situacion', 'vacaciones', 'baja medica',
 +    'baja por enfermedad', 'incapacidad temporal', 'reduccion de jornada', 'guarda legal'
 +  ];
@@ -140,7 +140,7 @@ index 0000000..5d85a85
 +    for (let i = words.length - 1; i >= 0; i--) {
 +      const fragment = words.slice(i).join(' ');
 +      if (fragment.length > longestAlias) break;
-+      if (fragment.length < 3) continue;
++      if (fragment.length < 2) continue;
 +      for (const phrase of aliasPhrases) {
 +        if (phrase === fragment || !phrase.startsWith(fragment)) continue;
 +        // Un término aislado como «empleo» también tiene su propio significado.
@@ -263,12 +263,18 @@ index 0000000..5d85a85
 +    if (!q) return;
 +    const words = q.split(' ').filter(Boolean);
 +    const abbreviations = new Set(['off','roff','woff','sby','dhc','it','rj','vac']);
-+    const literalMatch = (text, word) => abbreviations.has(word) ? new RegExp('\\b'+word+'\\b').test(text) : text.includes(word);
++    const literalMatch = (text, word) => abbreviations.has(word) ? new RegExp('\\b'+word+'\\b').test(text) : word.length===2 && /^[a-z]+$/.test(word) ? new RegExp('\\b'+word).test(text) : text.includes(word);
 +    const rank = hit => words.reduce((score,w) => score + (literalMatch(hit.heading,w) ? 4 : 0), /^p\d+$/.test(hit.id) ? 0 : 1);
 +    const curated = matchesWhileTyping(q);
++    const singular = words.map(w=>w.length<5?w:w.replace(/ciones$/,'cion').replace(/([aeiou])s$/,'$1')).join(' ');
++    if (!curated.length && singular!==q) curated.push(...matchesWhileTyping(singular));
 +    const literal = index.filter(hit=>words.every(w => literalMatch(hit.content,w)))
 +      .map(hit=>({...hit,score:rank(hit),phrase:q,allowPrefix:true})).sort((a,b)=>b.score-a.score);
 +    const seen = new Set();
++    if (!literal.length && singular!==q) {
++      for(const hit of index.filter(hit=>singular.split(' ').every(w=>literalMatch(hit.content,w))))
++        literal.push({...hit,phrase:singular,allowPrefix:true});
++    }
 +    const ranked = [...curated,...literal].filter(hit => {
 +      const identity = hit.section+'|'+hit.title;
 +      if (seen.has(identity)) return false;
