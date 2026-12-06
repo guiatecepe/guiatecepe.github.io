@@ -1,29 +1,16 @@
-diff --git a/arranque-sw.js b/arranque-sw.js
-index 1b3e8ef792ccd2d0a7aa1dc3ff9dfc3211280c8e..a5b55e4fefada3f648c120c2832402675b34113e 100644
-GIT binary patch
-delta 287
-zcmXAiO-chn5QPa|!Ho;0U5$#y{;Qsuzz{)j?G?JKtIVL8$T-0XAqQ|L1iXjj3Ld~4
-zxN++N)QwHteek~b-q-iw<7e>vzN>wd6pWD!7Hk1T!M=W8%5edTy!Px=kj%NV9CI?k
-zAu+pXL3*#GS4E*hNr_z!u9T<&(MIGotAh)SGGZX4Tr)a{M!LXYfYMzAFoCtz!RRys
-z;6wUOQkg8Pxy)s;c~dV}CpYstlBfhVUAq_$?|nBBRaJ>B1^(f@ZX)%=NjJUA*4O?1
-z;i>p9jKvZ?PH2=hv$HK_D=`ww)q2|h?$s=gw%)O5shhWrXsCOfwYQtNc-r{`#tU8J
-
-delta 200
-zcmWN{J4ypU5CBkuM=-Udw4CpL3Q0il9<#eM2!g>7P!C`q2zU?44a5Uj+t}FV07)9t
-zz2f~IC;P)>^F3wqgt>*7)@U$%uzvjA!dy&-2N+3_vk6k;ijj(uae+eADWFvB6?LdZ
-z)JBY!6#;VJ23{>h29tRW9+X_TIOZT?Y64JQAWKsnjfVHuiz*x1xmEH&NPYK(?{}Av
-czJ6Y=9%eVQ@O8hxUis7Z^X0Vrd40S12UfB_ZvX%Q
-
 diff --git a/guias/buscador.js b/guias/buscador.js
-index e2c57fc93e1ce62ea400c346873789871ceb2511..7010d7f383ca89a1a16b0be98fed3ce2ddafaff9 100644
---- a/guias/buscador.js
+new file mode 100644
+index 0000000..5d85a85
+--- /dev/null
 +++ b/guias/buscador.js
-@@ -5,10 +5,53 @@
-   const sections = {texto:'III Convenio de TCPs', ftl:'Guía rápida FTL', nomina:'Nómina', cambios:'Cambios y días libres'};
-   const normalize = value => value.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
-   const key = value => normalize(value).replace(/^[^a-z0-9]+|[^a-z0-9]+$/g, '');
--  const index = JSON.parse(document.getElementById('search-index').textContent).map(([section,title,id,body]) =>
--    ({section, title, id, heading:normalize(title), content:normalize(title+' '+body)}));
+@@ -0,0 +1,302 @@
++(() => {
++  'use strict';
++  const input = document.getElementById('busca');
++  const results = document.getElementById('result');
++  const sections = {texto:'III Convenio de TCPs', ftl:'Guía rápida FTL', nomina:'Nómina', cambios:'Cambios y días libres'};
++  const normalize = value => value.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
++  const key = value => normalize(value).replace(/^[^a-z0-9]+|[^a-z0-9]+$/g, '');
 +  const rows = JSON.parse(document.getElementById('search-index').textContent);
 +  const articles = [];
 +  const chapterPages = [0,3,7,9,15,19,27,31,44,48,52,60,61,63];
@@ -68,54 +55,219 @@ index e2c57fc93e1ce62ea400c346873789871ceb2511..7010d7f383ca89a1a16b0be98fed3ce2
 +      .map(([section,title,id,body]) => ({section,title,id,body})),
 +    ...articles
 +  ].map(hit => ({...hit, heading:normalize(hit.title), content:normalize(hit.title+' '+hit.body)}));
-   const topics = {
-     move: [22,'5.8.e)','Mudanza · traslado de domicilio habitual','e) Un (1) día por traslado de domicilio habitual'],
++  const topics = {
++    move: [22,'5.8.e)','Mudanza · traslado de domicilio habitual','e) Un (1) día por traslado de domicilio habitual'],
 +    unpaidLeave: [23,'5.9','Licencia no retribuida','5.9. Con licencia no retribuida.'],
-     tickets: [60,'11.2','Billetes vacacionales · política de billetes','Política de billetes gratuitos y con descuento'],
-     discretionary: [60,'11.2','Billetes de libre disposición','20 segmentos de Libre Disposición, en Standby'],
-     standbyTicket: [60,'11.2','Billetes sin asiento reservado (standby)','Billetes sin asiento reservado (Standby)'],
-@@ -30,6 +73,9 @@
- 
-   function equivalents(q) {
-     const hits = [];
++    tickets: [60,'11.2','Billetes vacacionales · política de billetes','Política de billetes gratuitos y con descuento'],
++    discretionary: [60,'11.2','Billetes de libre disposición','20 segmentos de Libre Disposición, en Standby'],
++    standbyTicket: [60,'11.2','Billetes sin asiento reservado (standby)','Billetes sin asiento reservado (Standby)'],
++    standby: [33,'7.12','Imaginaria (SBY)','7.12 Imaginaria'],
++    isolated: [34,'7.12','Imaginaria aislada','Si se programa una Imaginaria aislada'],
++    standbyPay: [54,'10.10','Retribución de la imaginaria','se abonará por cada imaginaria iniciada'],
++    off: [34,'7.14','Día libre (OFF)','7.14 Día libre'],
++    requested: [35,'7.15.1','ROFF en patrón libre','cinco (5) serán programados a elección del Tripulante (ROFF)'],
++    fixed: [37,'7.15.2','ROFF en patrón fijo','hasta cuatro días libres ROFF anuales'],
++    returned: [35,'7.15.1','Devolución del libre por incidencias en ejecución','Los días libres programados que un tripulante no pueda disfrutar por incidencias en la ejecución'],
++    worked: [38,'7.16','Día libre trabajado (WOFF)','Día libre trabajado (WOFF)'],
++    free: [34,'7.13','Día franco de servicio','Día franco de servicio'],
++    positioning: [33,'7.11','Vuelo de situación (DHC)','Vuelos de situación'],
++    holidays: [41,'7.22','Vacaciones (VAC)','7.22 Vacaciones'],
++    sick: [60,'11.1','Baja médica · incapacidad temporal','Complementos en situación de Incapacidad Temporal'],
++    familyReduction: [19,'5.2','Reducción de jornada por motivos familiares','Reducción de jornada por motivos familiares'],
++    specialReduction: [21,'5.5','Reducción de jornada especial','Reducción de jornada especial']
++  };
++
++  function equivalents(q) {
++    const hits = [];
 +    const unpaidLeave = /\b(?:empleo y sueldo|(?:licencias?|permisos?) (?:sin (?:sueldo|remuneracion)|no (?:retribuid[ao]s?|remunerad[ao]s?)))\b/.test(q);
 +    const disciplinary = /\b(?:sancion\w*|disciplin\w*|faltas? (?:leves?|graves?|muy graves?))\b/.test(q);
 +    if (unpaidLeave && !disciplinary) hits.push('unpaidLeave');
-     if (/\b(?:mudanzas?|mudarme|mudarse|me mudo|nos mudamos|(?:cambio|cambiar|traslado) de (?:casa|domicilio)|traslado del domicilio)\b/.test(q)) hits.push('move');
-     const ticket = /\b(?:billetes?|tickets?|biletes?|free|libre disposicion)\b/.test(q);
-     const standby = /\b(?:sby|stand[ -]?by|imaginarias?)\b/.test(q);
-@@ -61,7 +107,9 @@
-     }
-     return [...new Set(hits)].map(id => {
-       const [page,article,title,phrase] = topics[id];
--      return {id:'p'+page, title, phrase, section:'texto', detail:'III Convenio · Art. '+article+' · Pág. '+page};
++    if (/\b(?:mudanzas?|mudarme|mudarse|me mudo|nos mudamos|(?:cambio|cambiar|traslado) de (?:casa|domicilio)|traslado del domicilio)\b/.test(q)) hits.push('move');
++    const ticket = /\b(?:billetes?|tickets?|biletes?|free|libre disposicion)\b/.test(q);
++    const standby = /\b(?:sby|stand[ -]?by|imaginarias?)\b/.test(q);
++    if (ticket) {
++      if (standby) hits.push('standbyTicket');
++      if (/\blibre disposicion\b/.test(q)) hits.push('discretionary');
++      hits.push('tickets','discretionary');
++    } else if (standby) {
++      if (/\b(?:cuanto|cobr\w*|pag\w*|abon\w*|retribu\w*|importes?|nomina)\b/.test(q)) hits.push('standbyPay');
++      if (/\baislad[ao]s?\b/.test(q)) hits.push('isolated');
++      hits.push('standby','standbyPay');
++      if (/^stand[ -]?by$/.test(q)) hits.push('standbyTicket');
++    }
++    const returned = /\b(?:devol\w*|devuel\w*)\b/.test(q);
++    if (returned && /\b(?:roffs?|offs?|libr\w*)\b/.test(q)) hits.push('returned');
++    if (/\b(?:roffs?|libres? (?:solicitados?|a (?:mi )?eleccion))\b/.test(q)) {
++      if (/\bfij[oa]\b/.test(q)) hits.push('fixed');
++      hits.push('requested','fixed');
++    }
++    if (/\b(?:woffs?|(?:dia )?libre trabajado)\b/.test(q)) hits.push('worked');
++    if (/\boffs?\b/.test(q) || /^(?:(?:mi|mis|un) )?(?:dias? libres?|libranzas?)$/.test(q)) hits.push('off');
++    if (/\bfrancos?\b/.test(q)) hits.push('free');
++    if (/\b(?:dhc|posicionad[oa]s?|posicionamiento|vuelos? de situacion)\b/.test(q)) hits.push('positioning');
++    if (/^(?:vac|vacaciones)$/.test(q)) hits.push('holidays');
++    if (/\b(?:baja medica|baja por enfermedad|incapacidad temporal|it)\b/.test(q)) hits.push('sick');
++    if (/\b(?:rj|reduccion de jornada)\b/.test(q)) {
++      if (/\bespecial\b/.test(q)) hits.push('specialReduction');
++      if (/\b(?:familiares?|guarda legal)\b/.test(q)) hits.push('familyReduction');
++    }
++    return [...new Set(hits)].map(id => {
++      const [page,article,title,phrase] = topics[id];
 +      const number = article.replace(/\.[a-z]\)$/, '');
 +      const section = articles.find(hit => hit.title.startsWith(number+' ·'));
 +      return {id:'p'+page, title:section?.title || article+' · '+title, phrase, section:'texto', detail:'Pág. '+page};
-     });
-   }
- 
-@@ -118,7 +166,10 @@
-     if (!current() || !img || frame) return;
-     let pages;
-     try { pages = await loadCoordinates(); } catch { return; }
--    const boxes = boxesForPhrase(pages?.[Number(target.id.slice(1))-1],target.phrase);
++    });
++  }
++
++  // Palabras y expresiones coloquiales que pueden no aparecer en el texto del convenio.
++  const aliasPhrases = [
++    'mudanza', 'mudarme', 'mudarse', 'me mudo', 'nos mudamos', 'cambio de casa',
++    'cambiar de casa', 'traslado de casa', 'cambio de domicilio', 'cambiar de domicilio',
++    'traslado de domicilio', 'traslado del domicilio', 'empleo y sueldo', 'suspension de empleo y sueldo',
++    'licencia sin sueldo', 'permiso sin sueldo', 'licencia no retribuida', 'permiso no retribuido',
++    'licencia sin remuneracion', 'permiso sin remuneracion', 'licencia no remunerada', 'permiso no remunerado',
++    'billete', 'ticket', 'bilete', 'libre disposicion', 'standby', 'stand by', 'stand-by', 'imaginaria', 'aislada',
++    'roff', 'off', 'woff', 'libre solicitado', 'libre a mi eleccion', 'libre trabajado', 'dia libre', 'libranza',
++    'franco', 'posicionamiento', 'posicionado', 'vuelo de situacion', 'vacaciones', 'baja medica',
++    'baja por enfermedad', 'incapacidad temporal', 'reduccion de jornada', 'guarda legal'
++  ];
++  const longestAlias = Math.max(...aliasPhrases.map(phrase => phrase.length));
++  function matchesWhileTyping(q) {
++    const matches = equivalents(q);
++    // Completar solo el final de la consulta conserva calificadores como «por sanción».
++    const words = q.split(' ');
++    const candidates = new Set();
++    for (let i = words.length - 1; i >= 0; i--) {
++      const fragment = words.slice(i).join(' ');
++      if (fragment.length > longestAlias) break;
++      if (fragment.length < 3) continue;
++      for (const phrase of aliasPhrases) {
++        if (phrase === fragment || !phrase.startsWith(fragment)) continue;
++        // Un término aislado como «empleo» también tiene su propio significado.
++        if (!fragment.includes(' ') && phrase.includes(' ')) continue;
++        if (phrase === 'suspension de empleo y sueldo' && !fragment.startsWith('suspension de em')) continue;
++        candidates.add(q.slice(0, q.length - fragment.length) + phrase);
++      }
++    }
++    for (const candidate of candidates) matches.push(...equivalents(candidate));
++    return matches;
++  }
++
++  let selection;
++  let frame;
++  let coordinates;
++  function clearHighlight() {
++    if (frame) {
++      const img = frame.querySelector('img.original');
++      if (img) frame.replaceWith(img);
++      frame = null;
++    }
++    selection = null;
++  }
++  function loadCoordinates() {
++    if (window.posicionesConvenio) return Promise.resolve(window.posicionesConvenio);
++    if (!coordinates) {
++      coordinates = new Promise((resolve,reject) => {
++        const script = document.createElement('script');
++        script.src = 'posiciones-convenio.js';
++        script.onload = () => resolve(window.posicionesConvenio);
++        script.onerror = () => { script.remove(); coordinates = null; reject(); };
++        document.head.append(script);
++      });
++    }
++    return coordinates;
++  }
++  // Locate the entire phrase before drawing anything. A result that merely
++  // contains the separate search words still opens its original page normally.
++  function boxesForPhrase(lines, phrase, allowPrefix = false) {
++    const needles = phrase.split(/\s+/).map(key).filter(Boolean);
++    if (!needles.length || !lines) return [];
++    const words = [];
++    lines.forEach(([top,bottom,text,x], line) => {
++      text.split(' ').forEach((word, i) => {
++        const term = key(word);
++        if (term) words.push({term, line, top, bottom, left:x[i*2], right:x[i*2+1]});
++      });
++    });
++    const findStart = partial => words.findIndex((_, i) => needles.every((part, j) => {
++      const term = words[i+j]?.term;
++      return term === part || (partial && j === needles.length-1 && part.length >= 2 && term?.startsWith(part));
++    }));
++    let start = findStart(false);
++    if (start < 0 && allowPrefix) start = findStart(true);
++    if (start < 0) return [];
++    const boxes = [];
++    for (const word of words.slice(start,start+needles.length)) {
++      const prev = boxes[boxes.length-1];
++      if (prev && prev.line === word.line) prev.right = word.right;
++      else boxes.push({...word});
++    }
++    return boxes;
++  }
++  async function highlight(target) {
++    const current = () => selection === target && location.hash === '#'+target.id;
++    const img = document.querySelector('#'+target.id+' img.original');
++    if (!current() || !img || frame) return;
++    let pages;
++    try { pages = await loadCoordinates(); } catch { return; }
 +    const lines = pages?.[Number(target.id.slice(1))-1];
 +    const passage = lines?.slice(target.start ?? 0, target.end === undefined ? undefined : target.end+1);
-+    let boxes = boxesForPhrase(passage,target.phrase);
++    let boxes = boxesForPhrase(passage,target.phrase,target.allowPrefix);
 +    if (!boxes.length && passage?.length) boxes = boxesForPhrase(passage,passage[0][2]);
-     if (!boxes.length || !current() || frame) return;
-     // Reserve the existing image proportions while a lazy page is loading.
-     img.loading = 'eager';
-@@ -171,10 +222,15 @@
-     const literalMatch = (text, word) => abbreviations.has(word) ? new RegExp('\\b'+word+'\\b').test(text) : text.includes(word);
-     const rank = hit => words.reduce((score,w) => score + (literalMatch(hit.heading,w) ? 4 : 0), /^p\d+$/.test(hit.id) ? 0 : 1);
-     const curated = equivalents(q);
--    const selectedPages = new Set(curated.map(hit=>hit.id));
--    const literal = index.filter(hit=>!selectedPages.has(hit.id) && words.every(w => literalMatch(hit.content,w)))
++    if (!boxes.length || !current() || frame) return;
++    // Reserve the existing image proportions while a lazy page is loading.
++    img.loading = 'eager';
++    if (!img.complete) await new Promise(resolve => {
++      const finish = () => { img.removeEventListener('load',finish); img.removeEventListener('error',finish); resolve(); };
++      img.addEventListener('load',finish);
++      img.addEventListener('error',finish);
++    });
++    if (!current() || !img.naturalWidth || frame) return;
++    const wrap = document.createElement('div');
++    wrap.className = 'pasaje-convenio';
++    img.replaceWith(wrap);
++    wrap.append(img);
++    frame = wrap;
++    for (const b of boxes) {
++      const mark = document.createElement('span');
++      mark.className = 'marca-pasaje';
++      mark.setAttribute('aria-hidden','true');
++      Object.assign(mark.style,{
++        left:b.left/100+'%', top:b.top/100+'%',
++        width:(b.right-b.left)/100+'%',height:(b.bottom-b.top)/100+'%'
++      });
++      wrap.append(mark);
++    }
++    requestAnimationFrame(() => {
++      if (current()) wrap.querySelector('.marca-pasaje')?.scrollIntoView({block:'center',behavior:'instant'});
++    });
++  }
++  function selectMatch(hit) {
++    clearHighlight();
++    if (!/^p\d+$/.test(hit.id) || !hit.phrase) return;
++    selection = hit;
++    if (location.hash === '#'+hit.id) highlight(hit);
++  }
++  window.addEventListener('hashchange', () => {
++    if (selection && location.hash === '#'+selection.id) highlight(selection);
++    else clearHighlight();
++  });
++  window.addEventListener('message', event => {
++    if (event.source === parent && event.data === 'guias:portada') clearHighlight();
++  });
++
++  function search() {
++    clearHighlight();
++    results.replaceChildren();
++    const q = normalize(input.value).replace(/\s+/g,' ');
++    if (!q) return;
++    const words = q.split(' ').filter(Boolean);
++    const abbreviations = new Set(['off','roff','woff','sby','dhc','it','rj','vac']);
++    const literalMatch = (text, word) => abbreviations.has(word) ? new RegExp('\\b'+word+'\\b').test(text) : text.includes(word);
++    const rank = hit => words.reduce((score,w) => score + (literalMatch(hit.heading,w) ? 4 : 0), /^p\d+$/.test(hit.id) ? 0 : 1);
++    const curated = matchesWhileTyping(q);
 +    const literal = index.filter(hit=>words.every(w => literalMatch(hit.content,w)))
-       .map(hit=>({...hit,score:rank(hit),phrase:q})).sort((a,b)=>b.score-a.score);
--    const ranked = [...curated,...literal];
++      .map(hit=>({...hit,score:rank(hit),phrase:q,allowPrefix:true})).sort((a,b)=>b.score-a.score);
 +    const seen = new Set();
 +    const ranked = [...curated,...literal].filter(hit => {
 +      const identity = hit.section+'|'+hit.title;
@@ -123,27 +275,34 @@ index e2c57fc93e1ce62ea400c346873789871ceb2511..7010d7f383ca89a1a16b0be98fed3ce2
 +      seen.add(identity);
 +      return true;
 +    });
-     if (!ranked.length) { results.textContent='Sin coincidencias. Prueba con otra palabra.'; return; }
-     let shown=0;
-     function batch() {
-@@ -185,7 +241,7 @@
-         link.href='#'+hit.id;
-         const title=document.createElement('span'), detail=document.createElement('small');
-         title.textContent=hit.title;
--        detail.textContent=hit.detail||sections[hit.section];
++    if (!ranked.length) { results.textContent='Sin coincidencias. Prueba con otra palabra.'; return; }
++    let shown=0;
++    function batch() {
++      results.querySelector('button.more')?.remove();
++      for (const hit of ranked.slice(shown,shown+12)) {
++        const link = document.createElement('a');
++        link.className='route';
++        link.href='#'+hit.id;
++        const title=document.createElement('span'), detail=document.createElement('small');
++        title.textContent=hit.title;
 +        detail.textContent=hit.detail || (hit.section === 'texto' && /^p\d+$/.test(hit.id) ? 'Pág. '+hit.id.slice(1) : sections[hit.section]);
-         link.append(title,detail);
-         link.addEventListener('click',event=>{
-           if (event.button===0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) selectMatch(hit);
-diff --git a/guias/index.html b/guias/index.html
-index a7fefe5c37f6048145def8759cf46cdb92fd19f0..348b8f067dae8bd7283925faa1cde7462316b1ca 100644
-GIT binary patch
-delta 120
-zcmX^A$7j-CpN1C37N!>F7M2#)7Pc1l7LFFq7OocV7M>Q~7QPn#7J(MQ7NIS|5|X+F
-z`Nf&ZnfZCC#k$G)d1a}2nfZEI#r8$1Wwyp9=1E3r#%5{8#wJOI7Dh^T)0rfN)%h(<
-Y4O0`164T5KlMK?*%(q)e3X7`(0E*ouG5`Po
-
-delta 74
-zcmbRA*XR5npN1C37N!>F7M2#)7Pc1l7LFFq7OocV7M>Q~7QPn#7J(MQ7NIS|5|Y!S
-cC4~j~O%hE~Qqv3)jZ7>|fb8wnlEUJu0IKj7S^xk5
-
++        link.append(title,detail);
++        link.addEventListener('click',event=>{
++          if (event.button===0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) selectMatch(hit);
++        });
++        results.append(link);
++      }
++      shown+=12;
++      if (shown<ranked.length) {
++        const more=document.createElement('button');
++        more.type='button';
++        more.className='more';
++        more.textContent='Ver más coincidencias';
++        more.addEventListener('click',batch);
++        results.append(more);
++      }
++    }
++    batch();
++  }
++  input.addEventListener('input',search);
++})();
