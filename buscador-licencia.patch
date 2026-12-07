@@ -1,3 +1,7 @@
+TeCePe 80 · SHA-256 de los paquetes de esta edición
+a54190c10091b2ba551a2967e39722fe62ea69cd58e738a367150b69f715bf76  guia-v24-1.zip
+320874be0144368c5fc281b7b12e8b0e9ddbb6b90cf741ccb5a772521d9d1e45  guia-v24-2.zip
+
 diff --git a/guias/buscador.js b/guias/buscador.js
 new file mode 100644
 index 0000000..8aaf1eb
